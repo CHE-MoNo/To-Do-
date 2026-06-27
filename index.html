@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="やることリスト">
+<meta name="theme-color" content="#2FB877">
+<title>やることリスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#FFF8F2; --bg2:#FCEEF3;
+    --card:#FFFFFF;
+    --ink:#3C3543; --muted:#A79EAC; --faint:#C9C1CC;
+    --line:#F1E9EF;
+    --green:#2FB877; --green-d:#239b62; --green-soft:#E8F8EF;
+    --coral:#F2785C; --coral-d:#d85f42;
+    --shadow:0 18px 40px -22px rgba(120,80,110,.45);
+    --maru:'Zen Maru Gothic',system-ui,sans-serif;
+    --kaku:'Zen Kaku Gothic New',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    min-height:100vh;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    font-family:var(--kaku);color:var(--ink);line-height:1.6;
+    padding:22px 14px 40px;display:flex;justify-content:center;align-items:flex-start;
+  }
+  .app{width:100%;max-width:520px}
+
+  .head{padding:2px 4px 16px}
+  .date{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+  .title{font-family:var(--maru);font-weight:700;font-size:30px;letter-spacing:.01em;margin-top:2px}
+  .hint{font-size:12.5px;color:var(--faint);margin-top:5px}
+  .hint b{color:var(--green-d);font-weight:700}
+
+  .card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+
+  .prog{padding:18px 18px 14px;border-bottom:1px solid var(--line);display:none}
+  .prog.show{display:block}
+  .prog-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .prog-label{font-family:var(--maru);font-weight:500;font-size:14px}
+  .prog-label b{font-family:var(--maru);font-weight:700;color:var(--green-d);font-size:17px}
+  .clear-done{font-family:var(--kaku);font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
+  .clear-done:hover{color:var(--coral)}
+  .bar{height:9px;background:#F1ECEF;border-radius:99px;overflow:hidden}
+  .fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--green),#54cf90);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+  .done-all{display:none;text-align:center;padding:16px;background:var(--green-soft);color:var(--green-d);font-family:var(--maru);font-weight:700;font-size:15px;border-bottom:1px solid var(--line)}
+  .done-all.show{display:block}
+
+  /* group headers */
+  .nodate-head{padding:14px 18px 4px;font-family:var(--maru);font-weight:700;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+
+  .sortbar{display:none;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .sortbar.show{display:flex}
+  .sortbar-label{font-size:12px;color:var(--muted);font-weight:500;flex:0 0 auto}
+  .seg{display:flex;background:#F4EEF2;border-radius:10px;padding:3px}
+  .seg-btn{border:none;background:none;font-family:var(--kaku);font-size:12.5px;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;transition:all .15s ease;white-space:nowrap}
+  .seg-btn.active{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(120,80,110,.18)}
+  .month-head{padding:16px 18px 2px;background:#FBF7F4;font-family:var(--maru);font-weight:700;font-size:14.5px;color:var(--ink);border-top:1px solid var(--line)}
+  .month-head:first-child{border-top:none}
+  .date-head{display:flex;align-items:center;gap:8px;padding:10px 18px 2px}
+  .date-head .dlabel{font-family:var(--kaku);font-weight:600;font-size:12.5px;color:var(--muted)}
+  .badge-today{font-size:10px;background:var(--green-soft);color:var(--green-d);padding:2px 8px;border-radius:99px;font-weight:700;font-family:var(--kaku)}
+
+  .list{display:flex;flex-direction:column}
+  .row{display:flex;flex-direction:column;border-bottom:1px solid var(--line);position:relative}
+  .row.enter{animation:fade .35s ease}
+  .row-main{display:flex;align-items:center;gap:4px}
+  .toggle{flex:1;display:flex;align-items:center;gap:13px;background:none;border:none;cursor:pointer;text-align:left;padding:15px 6px 15px 18px;font-family:var(--kaku);font-size:15.5px;color:var(--ink);min-width:0}
+  .box{flex:0 0 auto;width:25px;height:25px;border-radius:8px;border:2px solid #D9D2DD;display:flex;align-items:center;justify-content:center;transition:all .2s ease;background:#fff}
+  .box svg{width:14px;height:14px;opacity:0;transform:scale(.4);transition:all .2s ease}
+  .box svg path{stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .txt{word-break:break-word;transition:color .2s ease}
+  .row.done .box{background:var(--green);border-color:var(--green)}
+  .row.done .box svg{opacity:1;transform:scale(1)}
+  .row.done .txt{color:var(--faint);text-decoration:line-through}
+  .del{flex:0 0 auto;width:40px;height:40px;margin-right:8px;border:none;background:none;color:var(--faint);font-size:22px;line-height:1;cursor:pointer;border-radius:50%;transition:all .18s ease}
+  .del:hover{background:#FDECE7;color:var(--coral)}
+
+  .more{flex:0 0 auto;width:36px;height:36px;margin-right:2px;border:none;background:none;color:var(--faint);cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .18s ease}
+  .more svg{width:17px;height:17px}
+  .more:hover,.more.active{background:#F1ECEF;color:var(--ink)}
+
+  .actions-bar{display:flex;gap:9px;padding:4px 14px 14px 18px;animation:fade .2s ease}
+  .actions-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.3px solid #ECE4EA;background:#fff;color:var(--ink);font-family:var(--kaku);font-size:13px;padding:10px 8px;border-radius:11px;cursor:pointer;transition:all .15s ease}
+  .actions-bar button:hover{border-color:var(--green);color:var(--green-d)}
+  .actions-bar svg{width:15px;height:15px;flex:0 0 auto}
+
+  .thumb-wrap{align-self:flex-start;margin:0 0 14px 56px;border:none;background:none;padding:0;cursor:zoom-in;border-radius:12px;overflow:hidden;line-height:0}
+  .thumb{width:118px;height:118px;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--line);transition:transform .15s ease}
+  .thumb-wrap:hover .thumb{transform:scale(1.03)}
+  .row.done .thumb{opacity:.5}
+
+  .confirm-bar{display:none;align-items:center;gap:10px;padding:12px 14px 14px 18px;background:#FFF3EE;border-top:1px dashed #F6D9C9;animation:fade .2s ease}
+  .confirm-bar.show{display:flex}
+  .confirm-bar .ctext{flex:1;font-size:13.5px;color:var(--coral-d);font-family:var(--maru);font-weight:500}
+  .confirm-bar button{flex:0 0 auto;border:none;border-radius:10px;padding:8px 14px;font-family:var(--kaku);font-size:13px;font-weight:500;cursor:pointer}
+  .confirm-yes{background:var(--coral);color:#fff}
+  .confirm-yes:hover{background:var(--coral-d)}
+  .confirm-no{background:#fff;color:var(--muted);border:1px solid #EADFE0 !important}
+  .confirm-no:hover{color:var(--ink)}
+
+  /* subtasks */
+  .sub-badge{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:10.5px;color:var(--green-d);background:var(--green-soft);padding:5px 9px 5px 8px;border-radius:99px;font-family:var(--kaku);white-space:nowrap;margin-right:6px;cursor:pointer;border:1.3px solid transparent;transition:all .15s ease}
+  .sub-badge:hover{background:#DFF4E8;border-color:var(--green)}
+  .sub-badge .sb-icon{width:11px;height:11px;flex:0 0 auto}
+  .sub-badge .sb-count{font-weight:700;font-size:11px}
+  .sub-badge .sb-chev{width:9px;height:9px;flex:0 0 auto;transition:transform .25s ease}
+  .sub-badge.open .sb-chev{transform:rotate(180deg)}
+  .sub-wrap{padding:0 14px 12px 56px}
+  .sub-list{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
+  .sub-row{display:flex;flex-direction:column}
+  .sub-row-main{display:flex;align-items:center;gap:9px;padding:6px 2px}
+  .sub-box{width:18px;height:18px;border-radius:6px;border:2px solid #D9D2DD;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#fff;cursor:pointer;transition:all .2s ease}
+  .sub-box svg{width:10px;height:10px;opacity:0;transform:scale(.4);transition:all .2s ease}
+  .sub-box svg path{stroke:#fff;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+  .sub-row.done .sub-box{background:var(--green);border-color:var(--green)}
+  .sub-row.done .sub-box svg{opacity:1;transform:scale(1)}
+  .sub-txt{flex:1;font-size:13.5px;color:var(--ink);cursor:pointer;word-break:break-word;background:none;border:none;text-align:left;font-family:var(--kaku);padding:0}
+  .sub-row.done .sub-txt{color:var(--faint);text-decoration:line-through}
+  .sub-del{flex:0 0 auto;width:26px;height:26px;border:none;background:none;color:var(--faint);font-size:16px;line-height:1;cursor:pointer;border-radius:50%;transition:all .18s ease}
+  .sub-del:hover{background:#FDECE7;color:var(--coral)}
+  .sub-confirm{display:flex;align-items:center;gap:7px;padding:4px 2px 8px;font-size:12px}
+  .sub-confirm .ctext{flex:1;color:var(--coral-d);font-family:var(--maru);font-weight:500}
+  .sub-confirm button{flex:0 0 auto;border:none;border-radius:8px;padding:6px 10px;font-family:var(--kaku);font-size:11.5px;cursor:pointer}
+  .sub-thumb-wrap{align-self:flex-start;margin:0 0 8px 35px;border:none;background:none;padding:0;cursor:zoom-in;border-radius:9px;overflow:hidden;line-height:0}
+  .sub-thumb{width:64px;height:64px;object-fit:cover;border-radius:9px;display:block;border:1px solid var(--line);transition:transform .15s ease}
+  .sub-thumb-wrap:hover .sub-thumb{transform:scale(1.04)}
+  .sub-row.done .sub-thumb{opacity:.5}
+  .sub-add-wrap{display:flex;flex-direction:column;gap:5px}
+  .sub-pending{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--green-soft);border-radius:10px}
+  .sub-pending img{width:32px;height:32px;object-fit:cover;border-radius:7px;flex:0 0 auto}
+  .sub-pending .spmsg{flex:1;font-size:11.5px;color:var(--green-d);font-family:var(--maru);font-weight:500}
+  .sub-pending .spcancel{flex:0 0 auto;border:none;background:#fff;color:var(--muted);width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer}
+  .sub-photo-btn{flex:0 0 auto;width:36px;height:36px;border:1.3px solid #ECE4EA;background:#fff;color:var(--muted);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s ease}
+  .sub-photo-btn:hover{border-color:var(--green);color:var(--green-d)}
+  .sub-photo-btn svg{width:16px;height:16px;flex:0 0 auto}
+  .sub-add-row{display:flex;gap:7px;margin-top:2px}
+  .sub-input{flex:1;min-width:0;border:1.3px solid #ECE4EA;background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;font-family:var(--kaku);color:var(--ink)}
+  .sub-input::placeholder{color:var(--faint)}
+  .sub-input:focus{outline:none;border-color:var(--green)}
+  .sub-addbtn{flex:0 0 auto;border:1.3px solid var(--green-soft);background:#fff;color:var(--green-d);font-size:12.5px;padding:8px 12px;border-radius:10px;cursor:pointer;font-family:var(--kaku);transition:all .15s ease}
+  .sub-addbtn:hover{background:var(--green-soft)}
+
+  .empty{display:none;text-align:center;padding:38px 20px;color:var(--muted)}
+  .empty.show{display:block}
+  .empty .e1{font-family:var(--maru);font-weight:500;font-size:15px;color:var(--ink)}
+  .empty .e2{font-size:13px;margin-top:6px;color:var(--faint)}
+
+  .add{display:flex;flex-direction:column;gap:10px;padding:14px;background:#FBF8FA;border-top:1px solid var(--line)}
+  .pending{display:none;align-items:center;gap:11px;padding:9px;background:var(--green-soft);border-radius:13px}
+  .pending.show{display:flex}
+  .pending img{width:46px;height:46px;object-fit:cover;border-radius:9px;flex:0 0 auto}
+  .pending .pmsg{flex:1;font-size:13px;color:var(--green-d);font-family:var(--maru);font-weight:500}
+  .pending .pcancel{flex:0 0 auto;border:none;background:#fff;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+  .pending .pcancel:hover{color:var(--coral)}
+
+  .date-row{display:flex;align-items:center;gap:8px}
+  .date-label{font-size:12.5px;color:var(--muted);flex:0 0 auto}
+  .date-input{flex:1;min-width:0;border:1.5px solid #ECE4EA;background:#fff;border-radius:11px;padding:9px 10px;font-family:var(--kaku);font-size:13.5px;color:var(--ink)}
+  .date-input:focus{outline:none;border-color:var(--green)}
+  .date-q{flex:0 0 auto;border:1.5px solid #ECE4EA;background:#fff;color:var(--muted);font-size:12px;padding:8px 11px;border-radius:11px;cursor:pointer;font-family:var(--kaku);transition:all .15s ease}
+  .date-q:hover{border-color:var(--green);color:var(--green-d)}
+
+  .add-row{display:flex;gap:10px}
+  .add-row input{flex:1;min-width:0;border:1.5px solid #ECE4EA;background:#fff;border-radius:13px;padding:13px 15px;font-family:var(--kaku);font-size:15.5px;color:var(--ink);transition:border-color .18s ease}
+  .add-row input::placeholder{color:var(--faint)}
+  .add-row input:focus{outline:none;border-color:var(--green)}
+  .addbtn{flex:0 0 auto;border:none;background:var(--green);color:#fff;font-family:var(--maru);font-weight:700;font-size:15px;padding:0 22px;border-radius:13px;cursor:pointer;transition:transform .12s ease,background .18s ease}
+  .addbtn:hover{background:var(--green-d)}
+  .addbtn:active{transform:scale(.96)}
+  .photo-btns{display:flex;gap:10px}
+  .pbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid #ECE4EA;background:#fff;color:var(--ink);font-family:var(--kaku);font-weight:500;font-size:14px;padding:11px;border-radius:13px;cursor:pointer;transition:all .15s ease}
+  .pbtn:hover{border-color:var(--green);color:var(--green-d)}
+  .pbtn:active{transform:scale(.97)}
+  .pbtn svg{width:18px;height:18px;flex:0 0 auto}
+  .savenote{display:none;font-size:12px;color:var(--coral);text-align:center;padding:2px 4px 0}
+
+  .deadline-line{margin:-4px 0 12px 56px;display:flex}
+  .deadline{display:inline-flex;align-items:center;gap:5px;font-family:var(--kaku);font-weight:700;font-size:11.5px;padding:3px 10px 3px 8px;border-radius:99px;white-space:nowrap}
+  .deadline svg{width:12px;height:12px;flex:0 0 auto}
+  .dl-over{background:#FDECE7;color:var(--coral-d)}
+  .dl-soon{background:#FFF1E0;color:#C2780C}
+  .dl-ok{background:var(--green-soft);color:var(--green-d)}
+  .dl-done{background:#F1ECEF;color:var(--muted)}
+  .savenote.show{display:block}
+
+  .foot{text-align:center;margin-top:14px;font-size:11.5px;color:var(--faint)}
+
+  .lightbox{display:none;position:fixed;inset:0;background:rgba(28,20,28,.88);z-index:50;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+  .lightbox.show{display:flex}
+  .lightbox img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 50px rgba(0,0,0,.5)}
+
+  @keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="head">
+      <div class="date" id="todayLabel"></div>
+      <div class="title">やることリスト</div>
+      <div class="hint"><b>タップ</b>で完了 ／ <b>×</b>で削除 ／ 各タスクの中に<b>サブタスク</b>も作れます</div>
+    </div>
+
+    <div class="card">
+      <div class="prog" id="prog">
+        <div class="prog-top">
+          <div class="prog-label"><b id="doneCount">0</b> / <span id="totalCount">0</span> 完了</div>
+          <button class="clear-done" id="clearDoneBtn">完了を削除</button>
+        </div>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <div class="confirm-bar" id="clearConfirmBar" style="margin-top:10px;border-radius:10px;border-top:none">
+          <span class="ctext">完了したタスクをすべて削除しますか？</span>
+          <button class="confirm-no" id="clearNo">キャンセル</button>
+          <button class="confirm-yes" id="clearYes">削除する</button>
+        </div>
+      </div>
+
+      <div class="sortbar" id="sortbar">
+        <span class="sortbar-label">並び替え</span>
+        <div class="seg">
+          <button type="button" class="seg-btn active" id="sortByDateBtn">日付順</button>
+          <button type="button" class="seg-btn" id="sortByDlBtn">期限が近い順</button>
+        </div>
+      </div>
+
+      <div class="done-all" id="doneAll">ぜんぶ完了！ おつかれさまでした ✨</div>
+
+      <div class="list" id="list" role="list"></div>
+
+      <div class="empty" id="empty">
+        <div class="e1">まだ何もありません</div>
+        <div class="e2">下の欄に入れて「追加」を押してみましょう</div>
+      </div>
+
+      <div class="add">
+        <div class="pending" id="pending">
+          <img id="pendingImg" alt="">
+          <span class="pmsg">写真を添付しました</span>
+          <button class="pcancel" id="pCancel" aria-label="取り消し">×</button>
+        </div>
+
+        <div class="date-row">
+          <span class="date-label">日付</span>
+          <input type="date" id="dateInput" class="date-input">
+          <button type="button" class="date-q" id="dateTodayBtn">今日</button>
+          <button type="button" class="date-q" id="dateNoneBtn">なし</button>
+        </div>
+
+        <div class="date-row">
+          <span class="date-label">期限</span>
+          <input type="date" id="deadlineInput" class="date-input">
+          <button type="button" class="date-q" id="deadlineTmrBtn">明日</button>
+          <button type="button" class="date-q" id="deadlineNoneBtn">なし</button>
+        </div>
+
+        <div class="add-row">
+          <input id="input" type="text" placeholder="例：牛乳を買う" autocomplete="off" maxlength="120">
+          <button class="addbtn" id="addBtn">追加</button>
+        </div>
+        <div class="photo-btns">
+          <button class="pbtn" id="camBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            カメラで撮る
+          </button>
+          <button class="pbtn" id="fileBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            写真を選ぶ
+          </button>
+        </div>
+        <div class="savenote" id="saveNote">写真が大きすぎて保存できませんでした（表示はされています）</div>
+      </div>
+    </div>
+
+    <div class="foot">Claude が作ったあなたのアプリです</div>
+  </div>
+
+  <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="拡大写真"></div>
+
+<script>
+(function(){
+  var WEEKDAYS=['日','月','火','水','木','金','土'];
+
+  function toISODate(d){
+    var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
+    return y+'-'+m+'-'+day;
+  }
+  function parseISODate(s){
+    var p=s.split('-');
+    return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  }
+
+  var todayDate=new Date();
+  var todayStr=toISODate(todayDate);
+  var tomorrowDate=new Date(todayDate.getFullYear(),todayDate.getMonth(),todayDate.getDate()+1);
+  var tomorrowStr=toISODate(tomorrowDate);
+  document.getElementById('todayLabel').textContent=
+    (todayDate.getMonth()+1)+'月'+todayDate.getDate()+'日（'+WEEKDAYS[todayDate.getDay()]+'）';
+
+  var listEl=document.getElementById('list');
+  var input=document.getElementById('input');
+  var addBtn=document.getElementById('addBtn');
+  var progEl=document.getElementById('prog');
+  var fillEl=document.getElementById('fill');
+  var doneCountEl=document.getElementById('doneCount');
+  var totalCountEl=document.getElementById('totalCount');
+  var emptyEl=document.getElementById('empty');
+  var doneAllEl=document.getElementById('doneAll');
+  var clearDoneBtn=document.getElementById('clearDoneBtn');
+  var clearConfirmBar=document.getElementById('clearConfirmBar');
+  var clearYes=document.getElementById('clearYes');
+  var clearNo=document.getElementById('clearNo');
+  var camInput=document.getElementById('camInput');
+  var fileInput=document.getElementById('fileInput');
+  var camBtn=document.getElementById('camBtn');
+  var fileBtn=document.getElementById('fileBtn');
+  var pending=document.getElementById('pending');
+  var pendingImg=document.getElementById('pendingImg');
+  var pCancel=document.getElementById('pCancel');
+  var saveNote=document.getElementById('saveNote');
+  var lightbox=document.getElementById('lightbox');
+  var lightboxImg=document.getElementById('lightboxImg');
+  var dateInput=document.getElementById('dateInput');
+  var dateTodayBtn=document.getElementById('dateTodayBtn');
+  var dateNoneBtn=document.getElementById('dateNoneBtn');
+  var deadlineInput=document.getElementById('deadlineInput');
+  var deadlineTmrBtn=document.getElementById('deadlineTmrBtn');
+  var deadlineNoneBtn=document.getElementById('deadlineNoneBtn');
+  var sortbar=document.getElementById('sortbar');
+  var sortByDateBtn=document.getElementById('sortByDateBtn');
+  var sortByDlBtn=document.getElementById('sortByDlBtn');
+
+  dateInput.value=todayStr;
+
+  var tasks=[];
+  var pendingPhoto=null;
+  var pendingSubPhotos={}; // taskId -> dataUrl, while composing a new subtask
+  var photoTarget=null;    // null = main add box, otherwise a task id (subtask add box)
+  var justAdded=null;
+  var confirmDeleteId=null;
+  var confirmSubDelete=null; // { taskId, subId }
+  var expandedTasks={}; // taskId -> false means collapsed; absent/true means expanded
+  var actionsOpenId=null; // taskId whose duplicate/copy menu is open
+  var sortMode='date'; // 'date' (grouped by date) or 'deadline' (nearest deadline first)
+  var CHECK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
+
+  function load(){
+    try{
+      var raw=localStorage.getItem('todos');
+      if(raw){ tasks=JSON.parse(raw)||[]; }
+    }catch(e){ tasks=[]; }
+    tasks.forEach(function(t){
+      if(!t.subtasks){ t.subtasks=[]; }
+      if(t.deadline===undefined){ t.deadline=null; }
+      t.subtasks.forEach(function(s){ if(s.photo===undefined){ s.photo=null; } });
+    });
+    render();
+  }
+  function save(){
+    try{
+      localStorage.setItem('todos', JSON.stringify(tasks));
+      saveNote.classList.remove('show');
+    }catch(e){ saveNote.classList.add('show'); }
+  }
+
+  function compress(file, cb){
+    var reader=new FileReader();
+    reader.onload=function(e){
+      var src=e.target.result;
+      var img=new Image();
+      img.onload=function(){
+        var max=1000, w=img.width, h=img.height;
+        if(w>h && w>max){ h=Math.round(h*max/w); w=max; }
+        else if(h>=w && h>max){ w=Math.round(w*max/h); h=max; }
+        try{
+          var c=document.createElement('canvas');
+          c.width=w; c.height=h;
+          c.getContext('2d').drawImage(img,0,0,w,h);
+          cb(c.toDataURL('image/jpeg',0.7));
+        }catch(err){ cb(src); }
+      };
+      img.onerror=function(){ cb(src); };
+      img.src=src;
+    };
+    reader.onerror=function(){ cb(null); };
+    reader.readAsDataURL(file);
+  }
+
+  function onPick(e){
+    var f=e.target.files && e.target.files[0];
+    e.target.value='';
+    if(!f) return;
+    compress(f, function(dataUrl){
+      if(!dataUrl) return;
+      if(photoTarget===null){
+        pendingPhoto=dataUrl;
+        pendingImg.src=dataUrl;
+        pending.classList.add('show');
+      } else {
+        pendingSubPhotos[photoTarget]=dataUrl;
+        render();
+      }
+    });
+  }
+
+  function add(){
+    var v=input.value.trim();
+    if(!v && !pendingPhoto) return;
+    var id=genId();
+    var dateVal=dateInput.value || null;
+    var deadlineVal=deadlineInput.value || null;
+    tasks.push({ id:id, text:v, done:false, photo:pendingPhoto||null, date:dateVal, deadline:deadlineVal, subtasks:[] });
+    justAdded=id;
+    input.value='';
+    deadlineInput.value='';
+    pendingPhoto=null; pending.classList.remove('show'); pendingImg.src='';
+    save(); render(); input.focus();
+  }
+
+  function genId(){ return Date.now()+'-'+Math.random().toString(36).slice(2,7); }
+
+  function findTask(id){
+    for(var i=0;i<tasks.length;i++){ if(tasks[i].id===id){ return tasks[i]; } }
+    return null;
+  }
+
+  function addSubtask(taskId, text, photo){
+    var v=(text||'').trim();
+    if(!v && !photo) return;
+    var t=findTask(taskId);
+    if(!t) return;
+    if(!t.subtasks){ t.subtasks=[]; }
+    t.subtasks.push({ id:genId(), text:v, done:false, photo:photo||null });
+    save(); render();
+  }
+  function toggleSubtask(taskId, subId){
+    if(confirmSubDelete && confirmSubDelete.taskId===taskId && confirmSubDelete.subId===subId) return;
+    var t=findTask(taskId);
+    if(!t) return;
+    t.subtasks.forEach(function(s){ if(s.id===subId){ s.done=!s.done; } });
+    save(); render();
+  }
+  function askSubDelete(taskId, subId){
+    confirmSubDelete = (confirmSubDelete && confirmSubDelete.taskId===taskId && confirmSubDelete.subId===subId)
+      ? null : { taskId:taskId, subId:subId };
+    render();
+  }
+  function cancelSubDelete(){ confirmSubDelete=null; render(); }
+  function confirmSubDeleteFn(taskId, subId){
+    var t=findTask(taskId);
+    if(t){ t.subtasks=t.subtasks.filter(function(s){ return s.id!==subId; }); }
+    confirmSubDelete=null;
+    save(); render();
+  }
+  function toggleExpand(taskId){
+    expandedTasks[taskId] = !(expandedTasks[taskId] !== false);
+    render();
+  }
+
+  function toggleActions(taskId){
+    actionsOpenId = (actionsOpenId===taskId) ? null : taskId;
+    render();
+  }
+
+  function duplicateTask(taskId){
+    var t=findTask(taskId);
+    if(!t) return;
+    var copy={
+      id: genId(),
+      text: t.text,
+      done: false,
+      photo: t.photo||null,
+      date: t.date||null,
+      deadline: t.deadline||null,
+      subtasks: (t.subtasks||[]).map(function(s){
+        return { id:genId(), text:s.text, done:false, photo:s.photo||null };
+      })
+    };
+    var idx=-1;
+    for(var i=0;i<tasks.length;i++){ if(tasks[i].id===taskId){ idx=i; break; } }
+    if(idx===-1){ tasks.push(copy); } else { tasks.splice(idx+1, 0, copy); }
+    justAdded=copy.id;
+    actionsOpenId=null;
+    save(); render();
+  }
+
+  function setTaskDate(taskId, dateVal){
+    var t=findTask(taskId);
+    if(!t) return;
+    t.date = dateVal || null;
+    save(); render();
+  }
+
+  function setTaskDeadline(taskId, val){
+    var t=findTask(taskId);
+    if(!t) return;
+    t.deadline = val || null;
+    save(); render();
+  }
+
+  function daysUntil(iso){
+    var d=parseISODate(iso);
+    var t0=new Date(todayDate.getFullYear(),todayDate.getMonth(),todayDate.getDate());
+    return Math.round((d-t0)/86400000);
+  }
+  function fmtMD(iso){ var p=iso.split('-'); return Number(p[1])+'/'+Number(p[2]); }
+  function deadlineInfo(iso, done){
+    var n=daysUntil(iso);
+    if(done) return { label:'期限 '+fmtMD(iso), cls:'dl-done' };
+    if(n<0)   return { label:(-n)+'日超過', cls:'dl-over' };
+    if(n===0) return { label:'今日まで', cls:'dl-over' };
+    if(n===1) return { label:'あと1日', cls:'dl-over' };
+    if(n<=5)  return { label:'あと'+n+'日', cls:'dl-soon' };
+    return { label:'あと'+n+'日（'+fmtMD(iso)+'）', cls:'dl-ok' };
+  }
+
+  function taskAsText(t){
+    var lines=[t.text || '（写真のメモ）'];
+    if(t.subtasks && t.subtasks.length){
+      t.subtasks.forEach(function(s){ lines.push('・'+(s.done?'✓ ':'')+s.text); });
+    }
+    return lines.join('\n');
+  }
+
+  function fallbackCopy(text){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  function copyTaskAsText(taskId, btnEl, labelEl){
+    var t=findTask(taskId);
+    if(!t) return;
+    var text=taskAsText(t);
+    function showDone(){
+      if(labelEl){
+        var orig=labelEl.textContent;
+        labelEl.textContent='コピーしました';
+        setTimeout(function(){ labelEl.textContent=orig; }, 1600);
+      }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(showDone).catch(function(){ fallbackCopy(text); showDone(); });
+    } else {
+      fallbackCopy(text); showDone();
+    }
+  }
+
+  function toggle(id){
+    if(confirmDeleteId===id) return;
+    for(var i=0;i<tasks.length;i++){
+      if(tasks[i].id===id){ tasks[i].done=!tasks[i].done; break; }
+    }
+    save();
+    render();
+  }
+  function askDelete(id){ confirmDeleteId=(confirmDeleteId===id)?null:id; render(); }
+  function cancelDelete(){ confirmDeleteId=null; render(); }
+  function confirmDelete(id){
+    tasks=tasks.filter(function(t){ return t.id!==id; });
+    confirmDeleteId=null;
+    save(); render();
+  }
+  function clearDone(){
+    tasks=tasks.filter(function(t){ return !t.done; });
+    save(); render();
+  }
+  function openPhoto(src){ lightboxImg.src=src; lightbox.classList.add('show'); }
+
+  // build one task row element (shared by every group)
+  function buildRow(t){
+    var row=document.createElement('div');
+    row.className='row'+(t.done?' done':'')+(t.id===justAdded?' enter':'');
+    row.setAttribute('role','listitem');
+
+    var main=document.createElement('div');
+    main.className='row-main';
+
+    var toggleBtn=document.createElement('button');
+    toggleBtn.className='toggle';
+    toggleBtn.setAttribute('aria-pressed', t.done?'true':'false');
+    toggleBtn.innerHTML='<span class="box">'+CHECK+'</span><span class="txt"></span>';
+    var txtSpan=toggleBtn.querySelector('.txt');
+    txtSpan.textContent=t.text || '（写真のメモ）';
+    if(!t.text){ txtSpan.style.color='var(--muted)'; }
+    toggleBtn.addEventListener('click', function(){ toggle(t.id); });
+
+    var hasSubs = !!(t.subtasks && t.subtasks.length);
+    var expanded = hasSubs ? (expandedTasks[t.id] !== false) : true;
+
+    main.appendChild(toggleBtn);
+
+    if(hasSubs){
+      var doneSub=t.subtasks.filter(function(s){ return s.done; }).length;
+      var badge=document.createElement('button');
+      badge.type='button';
+      badge.className='sub-badge'+(expanded?' open':'');
+      badge.setAttribute('aria-label','サブタスクの表示切替');
+      badge.innerHTML=
+        '<svg class="sb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>'+
+        '<span class="sb-count">'+doneSub+'/'+t.subtasks.length+'</span>'+
+        '<svg class="sb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+      badge.addEventListener('click', function(){ toggleExpand(t.id); });
+      main.appendChild(badge);
+    }
+
+    var more=document.createElement('button');
+    more.className='more'+(actionsOpenId===t.id?' active':'');
+    more.type='button';
+    more.setAttribute('aria-label','その他の操作');
+    more.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+    more.addEventListener('click', function(){ toggleActions(t.id); });
+    main.appendChild(more);
+
+    var del=document.createElement('button');
+    del.className='del';
+    del.setAttribute('aria-label','削除');
+    del.textContent='×';
+    del.addEventListener('click', function(){ askDelete(t.id); });
+
+    main.appendChild(del);
+    row.appendChild(main);
+
+    if(t.deadline){
+      var dlLine=document.createElement('div');
+      dlLine.className='deadline-line';
+      var info=deadlineInfo(t.deadline, t.done);
+      var chip=document.createElement('span');
+      chip.className='deadline '+info.cls;
+      chip.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg><span></span>';
+      chip.querySelector('span').textContent=info.label;
+      dlLine.appendChild(chip);
+      row.appendChild(dlLine);
+    }
+
+    if(actionsOpenId===t.id){
+      var dEditRow=document.createElement('div');
+      dEditRow.className='date-row';
+      dEditRow.style.padding='8px 14px 4px 18px';
+      var dEditLab=document.createElement('span');
+      dEditLab.className='date-label'; dEditLab.textContent='日付';
+      var dEditInput=document.createElement('input');
+      dEditInput.type='date'; dEditInput.className='date-input';
+      dEditInput.value=t.date||'';
+      dEditInput.addEventListener('change', function(){ setTaskDate(t.id, dEditInput.value||null); });
+      var dEditToday=document.createElement('button');
+      dEditToday.type='button'; dEditToday.className='date-q'; dEditToday.textContent='今日';
+      dEditToday.addEventListener('click', function(){ setTaskDate(t.id, todayStr); });
+      var dEditNone=document.createElement('button');
+      dEditNone.type='button'; dEditNone.className='date-q'; dEditNone.textContent='なし';
+      dEditNone.addEventListener('click', function(){ setTaskDate(t.id, null); });
+      dEditRow.appendChild(dEditLab);
+      dEditRow.appendChild(dEditInput);
+      dEditRow.appendChild(dEditToday);
+      dEditRow.appendChild(dEditNone);
+      row.appendChild(dEditRow);
+
+      var dlEditRow=document.createElement('div');
+      dlEditRow.className='date-row';
+      dlEditRow.style.padding='2px 14px 6px 18px';
+      var dlEditLab=document.createElement('span');
+      dlEditLab.className='date-label'; dlEditLab.textContent='期限';
+      var dlEditInput=document.createElement('input');
+      dlEditInput.type='date'; dlEditInput.className='date-input';
+      dlEditInput.value=t.deadline||'';
+      dlEditInput.addEventListener('change', function(){ setTaskDeadline(t.id, dlEditInput.value||null); });
+      var dlEditTmr=document.createElement('button');
+      dlEditTmr.type='button'; dlEditTmr.className='date-q'; dlEditTmr.textContent='明日';
+      dlEditTmr.addEventListener('click', function(){ setTaskDeadline(t.id, tomorrowStr); });
+      var dlEditNone=document.createElement('button');
+      dlEditNone.type='button'; dlEditNone.className='date-q'; dlEditNone.textContent='なし';
+      dlEditNone.addEventListener('click', function(){ setTaskDeadline(t.id, null); });
+      dlEditRow.appendChild(dlEditLab);
+      dlEditRow.appendChild(dlEditInput);
+      dlEditRow.appendChild(dlEditTmr);
+      dlEditRow.appendChild(dlEditNone);
+      row.appendChild(dlEditRow);
+
+      var abar=document.createElement('div');
+      abar.className='actions-bar';
+
+      var dupBtn=document.createElement('button');
+      dupBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>複製する</span>';
+      dupBtn.addEventListener('click', function(){ duplicateTask(t.id); });
+
+      var copyBtn=document.createElement('button');
+      copyBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/></svg><span>テキストをコピー</span>';
+      var copyLabel=copyBtn.querySelector('span');
+      copyBtn.addEventListener('click', function(){ copyTaskAsText(t.id, copyBtn, copyLabel); });
+
+      abar.appendChild(dupBtn);
+      abar.appendChild(copyBtn);
+      row.appendChild(abar);
+    }
+
+    if(t.photo){
+      var tw=document.createElement('button');
+      tw.className='thumb-wrap';
+      tw.setAttribute('aria-label','写真を拡大');
+      var im=document.createElement('img');
+      im.className='thumb'; im.src=t.photo; im.alt='添付写真';
+      tw.appendChild(im);
+      tw.addEventListener('click', function(){ openPhoto(t.photo); });
+      row.appendChild(tw);
+    }
+
+    // --- subtasks (only built when expanded; collapsed tasks show just the badge above) ---
+    if(expanded){
+    var subWrap=document.createElement('div');
+    subWrap.className='sub-wrap';
+
+    if(hasSubs){
+      var subList=document.createElement('div');
+      subList.className='sub-list';
+      t.subtasks.forEach(function(s){
+        var srow=document.createElement('div');
+        srow.className='sub-row'+(s.done?' done':'');
+
+        var smain=document.createElement('div');
+        smain.className='sub-row-main';
+
+        var sbox=document.createElement('button');
+        sbox.className='sub-box';
+        sbox.setAttribute('aria-label','サブタスクを完了');
+        sbox.innerHTML=CHECK;
+        sbox.addEventListener('click', function(){ toggleSubtask(t.id, s.id); });
+
+        var stxt=document.createElement('button');
+        stxt.className='sub-txt';
+        stxt.textContent=s.text;
+        stxt.addEventListener('click', function(){ toggleSubtask(t.id, s.id); });
+
+        var sdel=document.createElement('button');
+        sdel.className='sub-del';
+        sdel.setAttribute('aria-label','サブタスクを削除');
+        sdel.textContent='×';
+        sdel.addEventListener('click', function(){ askSubDelete(t.id, s.id); });
+
+        smain.appendChild(sbox);
+        smain.appendChild(stxt);
+        smain.appendChild(sdel);
+        srow.appendChild(smain);
+
+        if(s.photo){
+          var stw=document.createElement('button');
+          stw.className='sub-thumb-wrap';
+          stw.setAttribute('aria-label','写真を拡大');
+          var sim=document.createElement('img');
+          sim.className='sub-thumb'; sim.src=s.photo; sim.alt='添付写真';
+          stw.appendChild(sim);
+          stw.addEventListener('click', function(photo){ return function(){ openPhoto(photo); }; }(s.photo));
+          srow.appendChild(stw);
+        }
+
+        if(confirmSubDelete && confirmSubDelete.taskId===t.id && confirmSubDelete.subId===s.id){
+          var scbar=document.createElement('div');
+          scbar.className='sub-confirm';
+          var sctext=document.createElement('span');
+          sctext.className='ctext'; sctext.textContent='削除しますか？';
+          var sno=document.createElement('button');
+          sno.className='confirm-no'; sno.textContent='キャンセル';
+          sno.addEventListener('click', cancelSubDelete);
+          var syes=document.createElement('button');
+          syes.className='confirm-yes'; syes.textContent='削除する';
+          syes.addEventListener('click', function(){ confirmSubDeleteFn(t.id, s.id); });
+          scbar.appendChild(sctext); scbar.appendChild(sno); scbar.appendChild(syes);
+          srow.appendChild(scbar);
+        }
+        subList.appendChild(srow);
+      });
+      subWrap.appendChild(subList);
+    }
+
+    var saddWrap=document.createElement('div');
+    saddWrap.className='sub-add-wrap';
+
+    if(pendingSubPhotos[t.id]){
+      var spending=document.createElement('div');
+      spending.className='sub-pending';
+      var spImg=document.createElement('img');
+      spImg.src=pendingSubPhotos[t.id]; spImg.alt='';
+      var spMsg=document.createElement('span');
+      spMsg.className='spmsg'; spMsg.textContent='写真を添付しました';
+      var spCancel=document.createElement('button');
+      spCancel.className='spcancel'; spCancel.setAttribute('aria-label','取り消し'); spCancel.textContent='×';
+      spCancel.addEventListener('click', function(){ delete pendingSubPhotos[t.id]; render(); });
+      spending.appendChild(spImg); spending.appendChild(spMsg); spending.appendChild(spCancel);
+      saddWrap.appendChild(spending);
+    }
+
+    var saddRow=document.createElement('div');
+    saddRow.className='sub-add-row';
+
+    var sCamBtn=document.createElement('button');
+    sCamBtn.className='sub-photo-btn';
+    sCamBtn.type='button';
+    sCamBtn.setAttribute('aria-label','カメラで撮る');
+    sCamBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+    sCamBtn.addEventListener('click', function(){ photoTarget=t.id; camInput.click(); });
+
+    var sFileBtn=document.createElement('button');
+    sFileBtn.className='sub-photo-btn';
+    sFileBtn.type='button';
+    sFileBtn.setAttribute('aria-label','写真を選ぶ');
+    sFileBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+    sFileBtn.addEventListener('click', function(){ photoTarget=t.id; fileInput.click(); });
+
+    var saddInput=document.createElement('input');
+    saddInput.className='sub-input';
+    saddInput.type='text';
+    saddInput.placeholder='＋ サブタスクを追加';
+    saddInput.maxLength=120;
+    var saddBtn=document.createElement('button');
+    saddBtn.className='sub-addbtn';
+    saddBtn.textContent='追加';
+    function submitSub(){
+      var photoVal=pendingSubPhotos[t.id]||null;
+      delete pendingSubPhotos[t.id];
+      addSubtask(t.id, saddInput.value, photoVal);
+    }
+    saddBtn.addEventListener('click', submitSub);
+    saddInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ submitSub(); } });
+    saddRow.appendChild(sCamBtn);
+    saddRow.appendChild(sFileBtn);
+    saddRow.appendChild(saddInput);
+    saddRow.appendChild(saddBtn);
+    saddWrap.appendChild(saddRow);
+    subWrap.appendChild(saddWrap);
+
+    row.appendChild(subWrap);
+    } // end if(expanded)
+
+    if(confirmDeleteId===t.id){
+      var cbar=document.createElement('div');
+      cbar.className='confirm-bar show';
+      var ctext=document.createElement('span');
+      ctext.className='ctext'; ctext.textContent='このタスクを削除しますか？';
+      var no=document.createElement('button');
+      no.className='confirm-no'; no.textContent='キャンセル';
+      no.addEventListener('click', cancelDelete);
+      var yes=document.createElement('button');
+      yes.className='confirm-yes'; yes.textContent='削除する';
+      yes.addEventListener('click', function(){ confirmDelete(t.id); });
+      cbar.appendChild(ctext); cbar.appendChild(no); cbar.appendChild(yes);
+      row.appendChild(cbar);
+    }
+    return row;
+  }
+
+  // group tasks: no-date first, then chronological by month -> by date
+  function buildGroups(){
+    var noDate=[], dated=[];
+    tasks.forEach(function(t){ if(t.date){ dated.push(t); } else { noDate.push(t); } });
+    dated.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; });
+
+    var months=[];
+    dated.forEach(function(t){
+      var monthKey=t.date.slice(0,7);
+      var month=months.length && months[months.length-1].key===monthKey ? months[months.length-1] : null;
+      if(!month){
+        var mp=monthKey.split('-');
+        month={ key:monthKey, label:Number(mp[0])+'年'+Number(mp[1])+'月', dates:[] };
+        months.push(month);
+      }
+      var dgroup=month.dates.length && month.dates[month.dates.length-1].key===t.date ? month.dates[month.dates.length-1] : null;
+      if(!dgroup){
+        var dp=t.date.split('-');
+        var dObj=parseISODate(t.date);
+        dgroup={ key:t.date, label:Number(dp[1])+'月'+Number(dp[2])+'日（'+WEEKDAYS[dObj.getDay()]+'）', tasks:[] };
+        month.dates.push(dgroup);
+      }
+      dgroup.tasks.push(t);
+    });
+    return { noDate:noDate, months:months };
+  }
+
+  function renderByDate(){
+    var groups=buildGroups();
+
+    if(groups.noDate.length){
+      var nh=document.createElement('div');
+      nh.className='nodate-head'; nh.textContent='日付なし';
+      listEl.appendChild(nh);
+      groups.noDate.forEach(function(t){ listEl.appendChild(buildRow(t)); });
+    }
+
+    groups.months.forEach(function(month){
+      var mh=document.createElement('div');
+      mh.className='month-head'; mh.textContent=month.label;
+      listEl.appendChild(mh);
+
+      month.dates.forEach(function(dgroup){
+        var dh=document.createElement('div');
+        dh.className='date-head';
+        var dl=document.createElement('span');
+        dl.className='dlabel'; dl.textContent=dgroup.label;
+        dh.appendChild(dl);
+        if(dgroup.key===todayStr){
+          var badge=document.createElement('span');
+          badge.className='badge-today'; badge.textContent='今日';
+          dh.appendChild(badge);
+        }
+        listEl.appendChild(dh);
+        dgroup.tasks.forEach(function(t){ listEl.appendChild(buildRow(t)); });
+      });
+    });
+  }
+
+  function renderByDeadline(){
+    var withDl=[], noDl=[];
+    tasks.forEach(function(t, idx){
+      if(t.deadline){ withDl.push({ t:t, i:idx }); } else { noDl.push(t); }
+    });
+    withDl.sort(function(a,b){
+      if(a.t.deadline<b.t.deadline) return -1;
+      if(a.t.deadline>b.t.deadline) return 1;
+      return a.i-b.i;
+    });
+    withDl.forEach(function(o){ listEl.appendChild(buildRow(o.t)); });
+    if(noDl.length){
+      var nh2=document.createElement('div');
+      nh2.className='nodate-head'; nh2.textContent='期限なし';
+      listEl.appendChild(nh2);
+      noDl.forEach(function(t){ listEl.appendChild(buildRow(t)); });
+    }
+  }
+
+  function render(){
+    listEl.innerHTML='';
+    if(sortMode==='deadline'){ renderByDeadline(); } else { renderByDate(); }
+
+    justAdded=null;
+
+    var total=tasks.length;
+    var done=tasks.filter(function(t){ return t.done; }).length;
+    emptyEl.classList.toggle('show', total===0);
+    progEl.classList.toggle('show', total>0);
+    sortbar.classList.toggle('show', total>0);
+    sortByDateBtn.classList.toggle('active', sortMode==='date');
+    sortByDlBtn.classList.toggle('active', sortMode==='deadline');
+    doneAllEl.classList.toggle('show', total>0 && done===total);
+    doneCountEl.textContent=done;
+    totalCountEl.textContent=total;
+    fillEl.style.width = total ? (done/total*100)+'%' : '0%';
+    clearDoneBtn.style.display = done>0 ? 'inline' : 'none';
+    if(done===0){ clearConfirmBar.classList.remove('show'); }
+  }
+
+  addBtn.addEventListener('click', add);
+  input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ add(); } });
+  clearDoneBtn.addEventListener('click', function(){ clearConfirmBar.classList.toggle('show'); });
+  clearNo.addEventListener('click', function(){ clearConfirmBar.classList.remove('show'); });
+  clearYes.addEventListener('click', function(){ clearConfirmBar.classList.remove('show'); clearDone(); });
+  camBtn.addEventListener('click', function(){ photoTarget=null; camInput.click(); });
+  fileBtn.addEventListener('click', function(){ photoTarget=null; fileInput.click(); });
+  camInput.addEventListener('change', onPick);
+  fileInput.addEventListener('change', onPick);
+  pCancel.addEventListener('click', function(){ pendingPhoto=null; pending.classList.remove('show'); pendingImg.src=''; });
+  lightbox.addEventListener('click', function(){ lightbox.classList.remove('show'); lightboxImg.src=''; });
+  dateTodayBtn.addEventListener('click', function(){ dateInput.value=todayStr; });
+  dateNoneBtn.addEventListener('click', function(){ dateInput.value=''; });
+  deadlineTmrBtn.addEventListener('click', function(){ deadlineInput.value=tomorrowStr; });
+  deadlineNoneBtn.addEventListener('click', function(){ deadlineInput.value=''; });
+
+  sortByDateBtn.addEventListener('click', function(){
+    sortMode='date';
+    try{ localStorage.setItem('sortMode','date'); }catch(e){}
+    render();
+  });
+  sortByDlBtn.addEventListener('click', function(){
+    sortMode='deadline';
+    try{ localStorage.setItem('sortMode','deadline'); }catch(e){}
+    render();
+  });
+
+  try{ if(localStorage.getItem('sortMode')==='deadline'){ sortMode='deadline'; } }catch(e){}
+  load();
+})();
+</script>
+</body>
+</html>
