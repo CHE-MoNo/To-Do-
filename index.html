@@ -142,6 +142,54 @@
   .dup-chip button{border:none;background:none;color:var(--green-d);cursor:pointer;font-size:14px;line-height:1;padding:0;width:17px;height:17px;border-radius:50%}
   .dup-chip button:hover{background:var(--green-soft)}
 
+  /* calendar view (list / month / year switch) */
+  .viewbar{display:flex;background:#F4EEF2;border-radius:11px;padding:3px;margin:12px 14px 2px}
+  .vbtn{flex:1;border:none;background:none;font-family:var(--kaku);font-size:13.5px;color:var(--muted);padding:9px 6px;border-radius:9px;cursor:pointer;transition:all .15s ease}
+  .vbtn.active{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(120,80,110,.18)}
+  .calview{padding:8px 12px 16px}
+
+  .mcell{border:none;background:none;border-radius:10px;cursor:pointer;position:relative;padding:6px 0 0;min-height:46px;transition:background .12s ease}
+  .mcell:hover{background:#F4EEF2}
+  .mcell .dnum{display:block;text-align:center;font-family:var(--kaku);font-size:13px;color:var(--ink);line-height:1}
+  .mcell.today{box-shadow:inset 0 0 0 1.6px var(--green)}
+  .mcell.selday{background:var(--green-soft)}
+  .bar-seg{position:absolute;height:1.7px;left:2px;right:2px;border-radius:2px;background:var(--green)}
+  .bar-seg.bar-due{background:var(--coral)}
+  .bar-seg.cl{left:-3px;border-top-left-radius:0;border-bottom-left-radius:0}
+  .bar-seg.cr{right:-3px;border-top-right-radius:0;border-bottom-right-radius:0}
+  .day-dot{position:absolute;left:50%;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--green)}
+  .day-dot.bar-due{background:var(--coral)}
+
+  .ygrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 12px}
+  .ymini-title{font-family:var(--maru);font-weight:700;font-size:13px;color:var(--ink);text-align:center;margin-bottom:5px}
+  .ywd{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:2px}
+  .ywd span{text-align:center;font-size:8px;color:var(--faint);font-weight:700;font-family:var(--kaku)}
+  .ydays{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+  .ycell{aspect-ratio:1/1;border:none;background:none;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;padding:0;font-size:9.5px;color:var(--ink);font-family:var(--kaku);line-height:1}
+  .ycell.blank{visibility:hidden;pointer-events:none}
+  .ycell.today{box-shadow:inset 0 0 0 1.2px var(--green)}
+  .ycell.selday{background:var(--green-soft)}
+  .ycell.has{font-weight:700}
+  .ycell .ybar{position:absolute;bottom:1px;left:1px;right:1px;height:3px;border-radius:2px;background:var(--green);opacity:0}
+  .ycell.has .ybar{opacity:1}
+  .ycell.due .ybar{background:var(--coral)}
+  .ycell .ybar.cl{left:-1px;border-top-left-radius:0;border-bottom-left-radius:0}
+  .ycell .ybar.cr{right:-1px;border-top-right-radius:0;border-bottom-right-radius:0}
+  .ycell .ydot{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--green)}
+  .ycell.due .ydot{background:var(--coral)}
+
+  .day-detail{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .dd-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#FBF7F4;border-bottom:1px solid var(--line)}
+  .dd-title{font-family:var(--maru);font-weight:700;font-size:14px;color:var(--ink)}
+  .dd-close{border:none;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;width:30px;height:30px;border-radius:50%}
+  .dd-close:hover{background:#F1ECEF;color:var(--ink)}
+  .dd-empty{padding:22px;text-align:center;color:var(--faint);font-size:13px;font-family:var(--kaku)}
+  .cal-legend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:11px;color:var(--muted);font-family:var(--kaku)}
+  .cal-legend span{display:inline-flex;align-items:center;gap:5px}
+  .lg-dot{width:14px;height:5px;border-radius:3px}
+  .lg-green{background:var(--green)}
+  .lg-coral{background:var(--coral)}
+
   /* subtasks */
   .sub-badge{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:10.5px;color:var(--green-d);background:var(--green-soft);padding:5px 9px 5px 8px;border-radius:99px;font-family:var(--kaku);white-space:nowrap;margin-right:6px;cursor:pointer;border:1.3px solid transparent;transition:all .15s ease}
   .sub-badge:hover{background:#DFF4E8;border-color:var(--green)}
@@ -256,6 +304,13 @@
     </div>
 
     <div class="card">
+      <div class="viewbar" id="viewbar">
+        <button type="button" class="vbtn active" id="viewListBtn">リスト</button>
+        <button type="button" class="vbtn" id="viewMonthBtn">月</button>
+        <button type="button" class="vbtn" id="viewYearBtn">年</button>
+      </div>
+
+      <div id="listView">
       <div class="prog" id="prog">
         <div class="prog-top">
           <div class="prog-label"><b id="doneCount">0</b> / <span id="totalCount">0</span> 完了</div>
@@ -323,6 +378,9 @@
         </div>
         <div class="savenote" id="saveNote">写真が大きすぎて保存できませんでした（表示はされています）</div>
       </div>
+      </div><!-- /#listView -->
+
+      <div class="calview" id="calView" style="display:none"></div>
     </div>
 
     <div class="foot">Claude が作ったあなたのアプリです</div>
@@ -335,6 +393,8 @@
 <script>
 (function(){
   var WEEKDAYS=['日','月','火','水','木','金','土'];
+  var WD_MON=['月','火','水','木','金','土','日'];
+  function mondayCol(dow){ return (dow+6)%7; } // 0=Mon ... 6=Sun
 
   function toISODate(d){
     var y=d.getFullYear(), m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
@@ -384,6 +444,11 @@
   var sortbar=document.getElementById('sortbar');
   var sortByDateBtn=document.getElementById('sortByDateBtn');
   var sortByDlBtn=document.getElementById('sortByDlBtn');
+  var listViewEl=document.getElementById('listView');
+  var calViewEl=document.getElementById('calView');
+  var viewListBtn=document.getElementById('viewListBtn');
+  var viewMonthBtn=document.getElementById('viewMonthBtn');
+  var viewYearBtn=document.getElementById('viewYearBtn');
 
   dateInput.value=todayStr;
 
@@ -400,6 +465,10 @@
   var duplicatingId=null; // taskId whose 'duplicate to date' picker is open
   var dupSelectedDates=[]; // ISO date strings chosen in the duplicate calendar
   var dupCalYear, dupCalMonth; // month currently shown in the duplicate calendar
+  var viewMode='list'; // 'list' | 'month' | 'year'
+  var calMonthY=todayDate.getFullYear(), calMonthM=todayDate.getMonth(); // month view
+  var calYearVal=todayDate.getFullYear(); // year view
+  var calSelectedDate=null; // ISO date whose day-detail is open
   var CHECK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
 
   function load(){
@@ -659,6 +728,221 @@
     return { label:'あと'+n+'日（'+fmtMD(iso)+'）', cls:'dl-ok' };
   }
 
+  // ---- calendar (month / year views) ----
+  function creationDateOf(t){
+    var ms=parseInt(String(t.id).split('-')[0],10);
+    if(isNaN(ms)) return t.date||todayStr;
+    return toISODate(new Date(ms));
+  }
+  // a task's marked span start..end (inclusive); null if no date info
+  function taskRange(t){
+    var start = t.date || null;
+    var end = t.deadline || null;
+    if(!start && !end) return null;
+    if(start && end) return start<=end ? {start:start,end:end} : {start:end,end:start};
+    if(end && !start){
+      var cd=creationDateOf(t);
+      return cd<=end ? {start:cd,end:end} : {start:end,end:cd};
+    }
+    return {start:start,end:start}; // only a date, no deadline -> single day
+  }
+  function eachDay(startISO, endISO, fn){
+    var d=parseISODate(startISO), end=parseISODate(endISO), guard=0;
+    while(d<=end && guard<4000){ fn(toISODate(d)); d.setDate(d.getDate()+1); guard++; }
+  }
+  function shiftIso(iso, n){ var d=parseISODate(iso); d.setDate(d.getDate()+n); return toISODate(d); }
+  // greedy lane assignment so overlapping spans stack on separate rows
+  function buildBars(){
+    var items=[];
+    tasks.forEach(function(t){
+      var r=taskRange(t); if(!r) return;
+      items.push({ start:r.start, end:r.end, deadline:t.deadline||null });
+    });
+    items.sort(function(a,b){ return a.start<b.start?-1:a.start>b.start?1:(a.end<b.end?-1:a.end>b.end?1:0); });
+    var laneEnds=[]; // last end ISO per lane
+    items.forEach(function(it){
+      var placed=false;
+      for(var i=0;i<laneEnds.length;i++){
+        if(laneEnds[i] < it.start){ it.lane=i; laneEnds[i]=it.end; placed=true; break; }
+      }
+      if(!placed){ it.lane=laneEnds.length; laneEnds.push(it.end); }
+    });
+    var byDay={};
+    items.forEach(function(it){
+      eachDay(it.start, it.end, function(iso){
+        if(!byDay[iso]) byDay[iso]=[];
+        byDay[iso].push({ lane:it.lane, start:it.start, end:it.end, isDeadline: it.deadline===iso });
+      });
+    });
+    return { byDay:byDay };
+  }
+  function buildCoverage(){
+    var cov={};
+    tasks.forEach(function(t){
+      var r=taskRange(t); if(!r) return;
+      eachDay(r.start, r.end, function(iso){
+        if(!cov[iso]) cov[iso]={count:0,due:false};
+        cov[iso].count++;
+        if(t.deadline===iso) cov[iso].due=true;
+      });
+    });
+    return cov;
+  }
+  function tasksOnDay(iso){
+    return tasks.filter(function(t){
+      var r=taskRange(t); if(!r) return false;
+      return r.start<=iso && iso<=r.end;
+    });
+  }
+  function selectCalDay(iso){ calSelectedDate = (calSelectedDate===iso) ? null : iso; render(); }
+  function calShiftMonth(d){
+    calMonthM+=d;
+    if(calMonthM<0){ calMonthM=11; calMonthY--; }
+    else if(calMonthM>11){ calMonthM=0; calMonthY++; }
+    calSelectedDate=null; render();
+  }
+  function calShiftYear(d){ calYearVal+=d; calSelectedDate=null; render(); }
+  function setViewMode(m){ viewMode=m; calSelectedDate=null; render(); }
+
+  function navBtn(txt, fn){
+    var b=document.createElement('button'); b.type='button'; b.className='cal-nav';
+    b.textContent=txt; b.addEventListener('click', fn); return b;
+  }
+  function calLegend(){
+    var lg=document.createElement('div'); lg.className='cal-legend';
+    lg.innerHTML='<span><span class="lg-dot lg-green"></span>期間</span><span><span class="lg-dot lg-coral"></span>期限</span>';
+    return lg;
+  }
+  function monthCell(iso, dn, bars){
+    var col=mondayCol(parseISODate(iso).getDay());
+    var b=document.createElement('button'); b.type='button'; b.className='mcell';
+    if(iso===todayStr) b.className+=' today';
+    if(calSelectedDate===iso) b.className+=' selday';
+    var segs=bars.byDay[iso];
+    if(segs && segs.length) b.className+=' has';
+    var num=document.createElement('span'); num.className='dnum'; num.textContent=dn;
+    b.appendChild(num);
+    if(segs){
+      var MAX=3, prevIso=shiftIso(iso,-1), nextIso=shiftIso(iso,1);
+      segs.forEach(function(s){
+        if(s.lane>=MAX) return;
+        if(s.start===s.end){
+          var dot=document.createElement('span');
+          dot.className='day-dot'+(s.isDeadline?' bar-due':'');
+          dot.style.bottom=(2 + s.lane*6)+'px';
+          b.appendChild(dot);
+        } else {
+          var cl=(col>0 && s.start<=prevIso && prevIso<=s.end);
+          var cr=(col<6 && s.start<=nextIso && nextIso<=s.end);
+          var seg=document.createElement('span');
+          seg.className='bar-seg'+(s.isDeadline?' bar-due':'')+(cl?' cl':'')+(cr?' cr':'');
+          seg.style.bottom='calc(3px + '+s.lane+' * (1.7px + 0.5mm))';
+          b.appendChild(seg);
+        }
+      });
+    }
+    b.addEventListener('click', (function(v){ return function(){ selectCalDay(v); }; })(iso));
+    return b;
+  }
+  function buildMonthView(bars){
+    var box=document.createElement('div');
+    var head=document.createElement('div'); head.className='cal-head';
+    head.appendChild(navBtn('‹', function(){ calShiftMonth(-1); }));
+    var title=document.createElement('div'); title.className='cal-title'; title.textContent=calMonthY+'年'+(calMonthM+1)+'月';
+    head.appendChild(title);
+    head.appendChild(navBtn('›', function(){ calShiftMonth(1); }));
+    box.appendChild(head);
+    var grid=document.createElement('div'); grid.className='cal-grid';
+    WD_MON.forEach(function(w){ var e=document.createElement('div'); e.className='cal-wd'; e.textContent=w; grid.appendChild(e); });
+    var lead=mondayCol(new Date(calMonthY, calMonthM, 1).getDay());
+    var dim=new Date(calMonthY, calMonthM+1, 0).getDate();
+    for(var i=0;i<lead;i++){ var bc=document.createElement('div'); bc.className='cal-cell blank'; grid.appendChild(bc); }
+    for(var dn=1; dn<=dim; dn++){ grid.appendChild(monthCell(toISODate(new Date(calMonthY, calMonthM, dn)), dn, bars)); }
+    box.appendChild(grid);
+    box.appendChild(calLegend());
+    return box;
+  }
+  function yearCell(iso, dn, cov){
+    var col=mondayCol(parseISODate(iso).getDay());
+    var b=document.createElement('button'); b.type='button'; b.className='ycell';
+    if(iso===todayStr) b.className+=' today';
+    if(calSelectedDate===iso) b.className+=' selday';
+    var info=cov[iso];
+    if(info){ b.className+=' has'; if(info.due) b.className+=' due'; }
+    b.appendChild(document.createTextNode(dn));
+    if(info){
+      var cl=(col>0 && cov[shiftIso(iso,-1)]);
+      var cr=(col<6 && cov[shiftIso(iso,1)]);
+      var mark;
+      if(cl || cr){
+        mark=document.createElement('span'); mark.className='ybar';
+        if(cl) mark.className+=' cl';
+        if(cr) mark.className+=' cr';
+      } else {
+        mark=document.createElement('span'); mark.className='ydot';
+      }
+      b.appendChild(mark);
+    }
+    b.addEventListener('click', (function(v){ return function(){ selectCalDay(v); }; })(iso));
+    return b;
+  }
+  function miniMonth(year, month, cov){
+    var box=document.createElement('div');
+    var title=document.createElement('div'); title.className='ymini-title'; title.textContent=(month+1)+'月';
+    box.appendChild(title);
+    var wd=document.createElement('div'); wd.className='ywd';
+    WD_MON.forEach(function(w){ var s=document.createElement('span'); s.textContent=w; wd.appendChild(s); });
+    box.appendChild(wd);
+    var days=document.createElement('div'); days.className='ydays';
+    var lead=mondayCol(new Date(year, month, 1).getDay());
+    var dim=new Date(year, month+1, 0).getDate();
+    for(var i=0;i<lead;i++){ var bl=document.createElement('div'); bl.className='ycell blank'; days.appendChild(bl); }
+    for(var dn=1; dn<=dim; dn++){ days.appendChild(yearCell(toISODate(new Date(year, month, dn)), dn, cov)); }
+    box.appendChild(days);
+    return box;
+  }
+  function buildYearView(cov){
+    var box=document.createElement('div');
+    var head=document.createElement('div'); head.className='cal-head';
+    head.appendChild(navBtn('‹', function(){ calShiftYear(-1); }));
+    var title=document.createElement('div'); title.className='cal-title'; title.textContent=calYearVal+'年';
+    head.appendChild(title);
+    head.appendChild(navBtn('›', function(){ calShiftYear(1); }));
+    box.appendChild(head);
+    var ygrid=document.createElement('div'); ygrid.className='ygrid';
+    for(var m=0;m<12;m++){ ygrid.appendChild(miniMonth(calYearVal, m, cov)); }
+    box.appendChild(ygrid);
+    box.appendChild(calLegend());
+    return box;
+  }
+  function buildDayDetail(iso){
+    var box=document.createElement('div'); box.className='day-detail';
+    var head=document.createElement('div'); head.className='dd-head';
+    var lbl=document.createElement('span'); lbl.className='dd-title';
+    var dObj=parseISODate(iso);
+    lbl.textContent=(dObj.getMonth()+1)+'月'+dObj.getDate()+'日（'+WEEKDAYS[dObj.getDay()]+'）';
+    var close=document.createElement('button'); close.className='dd-close'; close.setAttribute('aria-label','閉じる'); close.textContent='×';
+    close.addEventListener('click', function(){ calSelectedDate=null; render(); });
+    head.appendChild(lbl); head.appendChild(close);
+    box.appendChild(head);
+    var dayTasks=tasksOnDay(iso);
+    if(dayTasks.length){
+      var list=document.createElement('div'); list.className='list';
+      dayTasks.forEach(function(t){ list.appendChild(buildRow(t)); });
+      box.appendChild(list);
+    } else {
+      var empty=document.createElement('div'); empty.className='dd-empty'; empty.textContent='この日のタスクはありません';
+      box.appendChild(empty);
+    }
+    return box;
+  }
+  function renderCalendar(){
+    calViewEl.innerHTML='';
+    if(viewMode==='year'){ calViewEl.appendChild(buildYearView(buildCoverage())); }
+    else { calViewEl.appendChild(buildMonthView(buildBars())); }
+    if(calSelectedDate){ calViewEl.appendChild(buildDayDetail(calSelectedDate)); }
+  }
+
   function taskAsText(t){
     var lines=[t.text || '（写真のメモ）'];
     if(t.subtasks && t.subtasks.length){
@@ -891,10 +1175,10 @@
 
         var grid=document.createElement('div'); grid.className='cal-grid';
         for(var wd=0; wd<7; wd++){
-          var wdEl=document.createElement('div'); wdEl.className='cal-wd'; wdEl.textContent=WEEKDAYS[wd];
+          var wdEl=document.createElement('div'); wdEl.className='cal-wd'; wdEl.textContent=WD_MON[wd];
           grid.appendChild(wdEl);
         }
-        var startDow=new Date(dupCalYear, dupCalMonth, 1).getDay();
+        var startDow=mondayCol(new Date(dupCalYear, dupCalMonth, 1).getDay());
         var daysInMonth=new Date(dupCalYear, dupCalMonth+1, 0).getDate();
         for(var bl=0; bl<startDow; bl++){ var blank=document.createElement('div'); blank.className='cal-cell blank'; grid.appendChild(blank); }
         for(var dnum=1; dnum<=daysInMonth; dnum++){
@@ -1197,6 +1481,15 @@
   }
 
   function render(){
+    viewListBtn.classList.toggle('active', viewMode==='list');
+    viewMonthBtn.classList.toggle('active', viewMode==='month');
+    viewYearBtn.classList.toggle('active', viewMode==='year');
+    var isList = viewMode==='list';
+    listViewEl.style.display = isList ? '' : 'none';
+    calViewEl.style.display = isList ? 'none' : 'block';
+
+    if(!isList){ renderCalendar(); return; }
+
     listEl.innerHTML='';
     if(sortMode==='deadline'){ renderByDeadline(); } else { renderByDate(); }
 
@@ -1245,6 +1538,11 @@
   });
 
   try{ if(localStorage.getItem('sortMode')==='deadline'){ sortMode='deadline'; } }catch(e){}
+
+  viewListBtn.addEventListener('click', function(){ setViewMode('list'); });
+  viewMonthBtn.addEventListener('click', function(){ setViewMode('month'); });
+  viewYearBtn.addEventListener('click', function(){ setViewMode('year'); });
+
   load();
 })();
 </script>
