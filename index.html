@@ -91,11 +91,6 @@
   .actions-bar{display:flex;gap:9px;padding:4px 14px 14px 18px;animation:fade .2s ease}
   .actions-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:1.3px solid #ECE4EA;background:#fff;color:var(--ink);font-family:var(--kaku);font-size:13px;padding:10px 8px;border-radius:11px;cursor:pointer;transition:all .15s ease}
 
-  .move-bar{display:flex;gap:9px;padding:2px 14px 6px 18px}
-  .move-bar button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1.3px solid #ECE4EA;background:#fff;color:var(--ink);font-family:var(--kaku);font-size:13px;padding:9px 8px;border-radius:11px;cursor:pointer;transition:all .15s ease}
-  .move-bar button:hover:not(:disabled){border-color:var(--green);color:var(--green-d)}
-  .move-bar button:disabled{opacity:.4;cursor:default}
-  .move-bar svg{width:15px;height:15px;flex:0 0 auto}
   .actions-bar button:hover{border-color:var(--green);color:var(--green-d)}
   .actions-bar svg{width:15px;height:15px;flex:0 0 auto}
 
@@ -199,7 +194,7 @@
   .sub-badge.open .sb-chev{transform:rotate(180deg)}
   .sub-wrap{padding:0 14px 12px 56px}
   .sub-list{display:flex;flex-direction:column;gap:1px;margin-bottom:6px}
-  .sub-row{display:flex;flex-direction:column}
+  .sub-row{display:flex;flex-direction:column;position:relative}
   .sub-row-main{display:flex;align-items:center;gap:9px;padding:6px 2px}
   .sub-box{width:18px;height:18px;border-radius:6px;border:2px solid #D9D2DD;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:#fff;cursor:pointer;transition:all .2s ease}
   .sub-box svg{width:10px;height:10px;opacity:0;transform:scale(.4);transition:all .2s ease}
@@ -210,10 +205,30 @@
   .sub-row.done .sub-txt{color:var(--faint);text-decoration:line-through}
   .sub-del{flex:0 0 auto;width:26px;height:26px;border:none;background:none;color:var(--faint);font-size:16px;line-height:1;cursor:pointer;border-radius:50%;transition:all .18s ease}
   .sub-del:hover{background:#FDECE7;color:var(--coral)}
-  .sub-move{flex:0 0 auto;width:25px;height:25px;border:none;background:none;color:var(--faint);cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .15s ease;padding:0}
-  .sub-move:hover:not(:disabled){background:#F1ECEF;color:var(--ink)}
-  .sub-move:disabled{opacity:.28;cursor:default}
-  .sub-move svg{width:14px;height:14px}
+  .sub-color{flex:0 0 auto;width:30px;height:30px;border:none;background:none;color:var(--muted);cursor:pointer;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0;font-family:var(--kaku);font-weight:700;font-size:13px;line-height:1}
+  .sub-color span{display:block;padding:0 2px 2px;border-bottom:3px solid var(--ink)}
+  .sub-color.active{background:#F1ECEF;color:var(--ink)}
+
+  /* text color picker */
+  .color-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:4px 14px 8px 18px}
+  .color-row .date-label{margin-right:1px}
+  .sub-row .color-row{padding:2px 0 9px}
+  .sw{position:relative;flex:0 0 auto;width:28px;height:28px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.3px #E3D9E1;cursor:pointer;padding:0;overflow:hidden;display:block}
+  .sw.on{box-shadow:0 0 0 2.4px var(--green)}
+  .sw-custom{background:conic-gradient(#e5484d,#f5a623,#4cb782,#3b82f6,#8e4ec6,#e5484d)}
+  .sw-custom i{position:absolute;inset:5px;border-radius:50%;display:none}
+  .sw-custom.on i{display:block}
+  .sw-custom input{position:absolute;inset:-4px;width:36px;height:36px;opacity:0;cursor:pointer;border:none;padding:0}
+  .txt.colored,.sub-txt.colored{color:var(--tc) !important}
+  .row.done .txt.colored,.sub-row.done .sub-txt.colored{opacity:.45}
+
+  /* long-press drag */
+  .list{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .list input{-webkit-user-select:text;user-select:text}
+  .is-dragging [data-drag-id]{transition:transform .16s ease}
+  .is-dragging .dragging{transition:none;z-index:5;background:#fff;border-radius:14px;box-shadow:0 0 0 1.5px var(--green),0 14px 28px -10px rgba(120,80,110,.5)}
+  .is-dragging .dragging.settle{transition:transform .16s ease}
+  .is-dragging,.is-dragging *{cursor:grabbing !important}
   .sub-confirm{display:flex;align-items:center;gap:7px;padding:4px 2px 8px;font-size:12px}
   .sub-confirm .ctext{flex:1;color:var(--coral-d);font-family:var(--maru);font-weight:500}
   .sub-confirm button{flex:0 0 auto;border:none;border-radius:8px;padding:6px 10px;font-family:var(--kaku);font-size:11.5px;cursor:pointer}
@@ -300,7 +315,7 @@
     <div class="head">
       <div class="date" id="todayLabel"></div>
       <div class="title">やることリスト</div>
-      <div class="hint"><b>タップ</b>で完了 ／ <b>×</b>で削除 ／ 各タスクの中に<b>サブタスク</b>も作れます</div>
+      <div class="hint"><b>タップ</b>で完了 ／ <b>長押し</b>で並べ替え ／ <b>×</b>で削除 ／ 各タスクの中に<b>サブタスク</b>も作れます</div>
     </div>
 
     <div class="card">
@@ -459,6 +474,7 @@
   var justAdded=null;
   var confirmDeleteId=null;
   var confirmSubDelete=null; // { taskId, subId }
+  var colorSub=null; // { taskId, subId } whose text color picker is open
   var expandedTasks={}; // taskId -> false means collapsed; absent/true means expanded
   var actionsOpenId=null; // taskId whose duplicate/copy menu is open
   var sortMode='date'; // 'date' (grouped by date) or 'deadline' (nearest deadline first)
@@ -480,7 +496,8 @@
       if(!t.subtasks){ t.subtasks=[]; }
       if(t.deadline===undefined){ t.deadline=null; }
       if(t.completedAt===undefined){ t.completedAt=null; }
-      t.subtasks.forEach(function(s){ if(s.photo===undefined){ s.photo=null; } if(s.completedAt===undefined){ s.completedAt=null; } });
+      if(t.color===undefined){ t.color=null; }
+      t.subtasks.forEach(function(s){ if(s.photo===undefined){ s.photo=null; } if(s.completedAt===undefined){ s.completedAt=null; } if(s.color===undefined){ s.color=null; } });
     });
     render();
   }
@@ -537,7 +554,7 @@
     var id=genId();
     var dateVal=dateInput.value || null;
     var deadlineVal=deadlineInput.value || null;
-    tasks.push({ id:id, text:v, done:false, completedAt:null, photo:pendingPhoto||null, date:dateVal, deadline:deadlineVal, subtasks:[] });
+    tasks.push({ id:id, text:v, done:false, completedAt:null, photo:pendingPhoto||null, date:dateVal, deadline:deadlineVal, color:null, subtasks:[] });
     justAdded=id;
     input.value='';
     deadlineInput.value='';
@@ -558,7 +575,7 @@
     var t=findTask(taskId);
     if(!t) return;
     if(!t.subtasks){ t.subtasks=[]; }
-    t.subtasks.push({ id:genId(), text:v, done:false, photo:photo||null });
+    t.subtasks.push({ id:genId(), text:v, done:false, photo:photo||null, color:null });
     save(); render();
   }
   function toggleSubtask(taskId, subId){
@@ -616,9 +633,9 @@
     var copies=sorted.map(function(dval){
       return {
         id: genId(), text: t.text, done:false, completedAt:null,
-        photo: t.photo||null, date: dval||null, deadline: t.deadline||null,
+        photo: t.photo||null, color: t.color||null, date: dval||null, deadline: t.deadline||null,
         subtasks: (t.subtasks||[]).map(function(s){
-          return { id:genId(), text:s.text, done:false, completedAt:null, photo:s.photo||null };
+          return { id:genId(), text:s.text, done:false, completedAt:null, photo:s.photo||null, color:s.color||null };
         })
       };
     });
@@ -639,10 +656,11 @@
       done: false,
       completedAt: null,
       photo: t.photo||null,
+      color: t.color||null,
       date: (dateOverride!==undefined ? (dateOverride||null) : (t.date||null)),
       deadline: t.deadline||null,
       subtasks: (t.subtasks||[]).map(function(s){
-        return { id:genId(), text:s.text, done:false, completedAt:null, photo:s.photo||null };
+        return { id:genId(), text:s.text, done:false, completedAt:null, photo:s.photo||null, color:s.color||null };
       })
     };
     var idx=-1;
@@ -672,35 +690,63 @@
     for(var i=0;i<tasks.length;i++){ if(tasks[i].id===taskId){ return i; } }
     return -1;
   }
-  // move a main task up/down within its own date group (date view only)
-  function moveTask(taskId, dir){
-    var idx=indexOfTask(taskId);
-    if(idx<0) return;
-    var key=tasks[idx].date||'';
-    var j=idx+dir;
-    while(j>=0 && j<tasks.length && (tasks[j].date||'')!==key){ j+=dir; }
-    if(j<0 || j>=tasks.length) return;
-    var tmp=tasks[idx]; tasks[idx]=tasks[j]; tasks[j]=tmp;
-    save(); render();
+  // put the items named in ids into that order; everything else keeps its place
+  function reorderById(arr, ids){
+    var slots=[], byId={};
+    arr.forEach(function(x,i){ if(ids.indexOf(x.id)>=0){ slots.push(i); byId[x.id]=x; } });
+    if(slots.length!==ids.length) return;
+    slots.forEach(function(slot,i){ arr[slot]=byId[ids[i]]; });
   }
-  function groupNeighbors(taskId){
-    var idx=indexOfTask(taskId), res={up:false,down:false};
-    if(idx<0) return res;
-    var key=tasks[idx].date||'';
-    for(var a=idx-1;a>=0;a--){ if((tasks[a].date||'')===key){ res.up=true; break; } }
-    for(var b=idx+1;b<tasks.length;b++){ if((tasks[b].date||'')===key){ res.down=true; break; } }
-    return res;
+
+  // ---- text color ----
+  var COLORS=[['標準の色',null],['赤','#D93636'],['オレンジ','#C2620A'],['緑','#1E8E5A'],['青','#2672D9'],['紫','#8447C9'],['ピンク','#D63A86']];
+  function paintText(el, color){
+    el.classList.toggle('colored', !!color);
+    if(color){ el.style.setProperty('--tc', color); } else { el.style.removeProperty('--tc'); }
   }
-  function moveSubtask(taskId, subId, dir){
-    var t=findTask(taskId);
-    if(!t || !t.subtasks) return;
-    var idx=-1;
-    for(var i=0;i<t.subtasks.length;i++){ if(t.subtasks[i].id===subId){ idx=i; break; } }
-    if(idx<0) return;
-    var j=idx+dir;
-    if(j<0 || j>=t.subtasks.length) return;
-    var tmp=t.subtasks[idx]; t.subtasks[idx]=t.subtasks[j]; t.subtasks[j]=tmp;
-    save(); render();
+  // item is a task or a subtask. Changes are painted in place, because a full
+  // render would remove the color input while its picker is still open.
+  function buildColorRow(item, label, onChange){
+    var box=document.createElement('div'); box.className='color-row';
+    if(label){
+      var lab=document.createElement('span'); lab.className='date-label'; lab.textContent=label;
+      box.appendChild(lab);
+    }
+    var btns=[];
+    COLORS.forEach(function(c){
+      var b=document.createElement('button');
+      b.type='button'; b.className='sw'; b.setAttribute('aria-label','文字の色：'+c[0]);
+      b.style.background=c[1]||'var(--ink)';
+      b.addEventListener('click', function(){ pick(c[1]); });
+      btns.push(b); box.appendChild(b);
+    });
+    var custom=document.createElement('label'); custom.className='sw sw-custom';
+    var dot=document.createElement('i');
+    var inp=document.createElement('input');
+    inp.type='color'; inp.setAttribute('aria-label','文字の色：自由に選ぶ');
+    inp.value=item.color||'#3c3543';
+    inp.addEventListener('input', function(){ pick(inp.value); });
+    inp.addEventListener('change', function(){ pick(inp.value); });
+    custom.appendChild(dot); custom.appendChild(inp);
+    box.appendChild(custom);
+    function refresh(){
+      var preset=false;
+      COLORS.forEach(function(c,i){
+        var on=(item.color||null)===c[1];
+        if(on){ preset=true; }
+        btns[i].classList.toggle('on', on);
+        btns[i].setAttribute('aria-pressed', on?'true':'false');
+      });
+      custom.classList.toggle('on', !preset);
+      dot.style.background=item.color||'';
+    }
+    function pick(c){ item.color=c; save(); refresh(); onChange(c); }
+    refresh();
+    return box;
+  }
+  function toggleSubColor(taskId, subId){
+    colorSub = (colorSub && colorSub.taskId===taskId && colorSub.subId===subId) ? null : { taskId:taskId, subId:subId };
+    render();
   }
 
   function fmtDateTime(ms){
@@ -709,8 +755,6 @@
     return (d.getMonth()+1)+'/'+d.getDate()+' '+hh+':'+mm;
   }
   var CHECK_SM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-  var CHEV_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
-  var CHEV_DOWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
 
   function daysUntil(iso){
     var d=parseISODate(iso);
@@ -1003,6 +1047,8 @@
     var row=document.createElement('div');
     row.className='row'+(t.done?' done':'')+(t.id===justAdded?' enter':'');
     row.setAttribute('role','listitem');
+    // sorted by deadline, the order is automatic, so there is nothing to drag
+    if(viewMode!=='list' || sortMode==='date'){ row.setAttribute('data-drag-id', t.id); }
 
     var main=document.createElement('div');
     main.className='row-main';
@@ -1014,6 +1060,7 @@
     var txtSpan=toggleBtn.querySelector('.txt');
     txtSpan.textContent=t.text || '（写真のメモ）';
     if(!t.text){ txtSpan.style.color='var(--muted)'; }
+    paintText(txtSpan, t.color);
     toggleBtn.addEventListener('click', function(){ toggle(t.id); });
 
     var hasSubs = !!(t.subtasks && t.subtasks.length);
@@ -1116,24 +1163,7 @@
       dlEditRow.appendChild(dlEditNone);
       row.appendChild(dlEditRow);
 
-      if(sortMode==='date'){
-        var nb=groupNeighbors(t.id);
-        var mvBar=document.createElement('div');
-        mvBar.className='move-bar';
-        var upBtn=document.createElement('button');
-        upBtn.type='button';
-        upBtn.innerHTML=CHEV_UP+'<span>上へ</span>';
-        upBtn.disabled=!nb.up;
-        upBtn.addEventListener('click', function(){ moveTask(t.id, -1); });
-        var downBtn=document.createElement('button');
-        downBtn.type='button';
-        downBtn.innerHTML=CHEV_DOWN+'<span>下へ</span>';
-        downBtn.disabled=!nb.down;
-        downBtn.addEventListener('click', function(){ moveTask(t.id, 1); });
-        mvBar.appendChild(upBtn);
-        mvBar.appendChild(downBtn);
-        row.appendChild(mvBar);
-      }
+      row.appendChild(buildColorRow(t, '文字色', function(c){ paintText(txtSpan, c); }));
 
       var abar=document.createElement('div');
       abar.className='actions-bar';
@@ -1243,9 +1273,11 @@
     if(hasSubs){
       var subList=document.createElement('div');
       subList.className='sub-list';
-      t.subtasks.forEach(function(s, si){
+      t.subtasks.forEach(function(s){
         var srow=document.createElement('div');
         srow.className='sub-row'+(s.done?' done':'');
+        srow.setAttribute('data-drag-id', s.id);
+        srow.setAttribute('data-parent-id', t.id);
 
         var smain=document.createElement('div');
         smain.className='sub-row-main';
@@ -1259,21 +1291,18 @@
         var stxt=document.createElement('button');
         stxt.className='sub-txt';
         stxt.textContent=s.text;
+        paintText(stxt, s.color);
         stxt.addEventListener('click', function(){ toggleSubtask(t.id, s.id); });
 
-        var sUp=document.createElement('button');
-        sUp.type='button'; sUp.className='sub-move';
-        sUp.setAttribute('aria-label','上へ');
-        sUp.innerHTML=CHEV_UP;
-        sUp.disabled = si===0;
-        sUp.addEventListener('click', function(){ moveSubtask(t.id, s.id, -1); });
-
-        var sDown=document.createElement('button');
-        sDown.type='button'; sDown.className='sub-move';
-        sDown.setAttribute('aria-label','下へ');
-        sDown.innerHTML=CHEV_DOWN;
-        sDown.disabled = si===t.subtasks.length-1;
-        sDown.addEventListener('click', function(){ moveSubtask(t.id, s.id, 1); });
+        var colorOpen=!!(colorSub && colorSub.taskId===t.id && colorSub.subId===s.id);
+        var sColor=document.createElement('button');
+        sColor.type='button'; sColor.className='sub-color'+(colorOpen?' active':'');
+        sColor.setAttribute('aria-label','文字の色を変える');
+        sColor.setAttribute('aria-expanded', colorOpen?'true':'false');
+        sColor.innerHTML='<span>A</span>';
+        var sColorBar=sColor.firstChild;
+        sColorBar.style.borderColor=s.color||'';
+        sColor.addEventListener('click', function(){ toggleSubColor(t.id, s.id); });
 
         var sdel=document.createElement('button');
         sdel.className='sub-del';
@@ -1283,10 +1312,13 @@
 
         smain.appendChild(sbox);
         smain.appendChild(stxt);
-        smain.appendChild(sUp);
-        smain.appendChild(sDown);
+        smain.appendChild(sColor);
         smain.appendChild(sdel);
         srow.appendChild(smain);
+
+        if(colorOpen){
+          srow.appendChild(buildColorRow(s, '', function(c){ paintText(stxt, c); sColorBar.style.borderColor=c||''; }));
+        }
 
         if(s.done && s.completedAt){
           var sdt=document.createElement('div');
@@ -1509,6 +1541,143 @@
     clearDoneBtn.style.display = done>0 ? 'inline' : 'none';
     if(done===0){ clearConfirmBar.classList.remove('show'); }
   }
+
+  // ---- long press, then drag to reorder ----
+  // Rows only move by transform while the finger is down. The list is rebuilt
+  // after the drop, because iOS stops sending touch events for removed elements.
+  var HOLD_MS=380, SLOP=9, EDGE=90;
+  var drag=null, lastTouch=0, swallowClick=false;
+
+  function dragItemAt(el){
+    if(!el || !el.closest || el.closest('.del,.more,.sub-del,.sub-color,input')) return null;
+    var handle=el.closest('.sub-row-main,.row-main');
+    var item=handle && handle.parentNode;
+    return item && item.hasAttribute('data-drag-id') ? item : null;
+  }
+  function holdStart(el, x, y){
+    if(drag) return;
+    var item=dragItemAt(el);
+    if(!item) return;
+    drag={ phase:'hold', item:item, x0:x, y0:y, y:y, timer:setTimeout(lift, HOLD_MS) };
+  }
+  function holdCancel(){ clearTimeout(drag.timer); drag=null; }
+  function lift(){
+    var d=drag, first=d.item, el;
+    while((el=first.previousElementSibling) && el.hasAttribute('data-drag-id')){ first=el; }
+    d.els=[];
+    for(el=first; el && el.hasAttribute('data-drag-id'); el=el.nextElementSibling){ d.els.push(el); }
+    d.boxes=d.els.map(function(e){
+      var r=e.getBoundingClientRect(), top=r.top+window.pageYOffset;
+      return { top:top, bottom:top+r.height, mid:top+r.height/2 };
+    });
+    d.from=d.to=d.els.indexOf(d.item);
+    d.me=d.boxes[d.from];
+    d.step=d.me.bottom-d.me.top+(d.boxes.length>1 ? d.boxes[1].top-d.boxes[0].bottom : 0);
+    d.min=d.boxes[0].top-d.me.top-10;
+    d.max=d.boxes[d.boxes.length-1].bottom-d.me.bottom+10;
+    d.pageY0=d.y+window.pageYOffset;
+    d.phase='move';
+    document.body.classList.add('is-dragging');
+    d.item.classList.add('dragging');
+    var sel=window.getSelection && window.getSelection();
+    if(sel){ sel.removeAllRanges(); }
+    dragUpdate();
+    requestAnimationFrame(autoScroll);
+  }
+  function dragUpdate(){
+    var d=drag;
+    d.dy=Math.max(d.min, Math.min(d.max, d.y+window.pageYOffset-d.pageY0));
+    d.to=d.from;
+    for(var i=d.from-1; i>=0 && d.me.top+d.dy<d.boxes[i].mid; i--){ d.to=i; }
+    for(var j=d.from+1; j<d.boxes.length && d.me.bottom+d.dy>d.boxes[j].mid; j++){ d.to=j; }
+    d.els.forEach(function(e,k){
+      var shift=0;
+      if(k===d.from){ shift=d.dy; }
+      else if(k>d.from && k<=d.to){ shift=-d.step; }
+      else if(k<d.from && k>=d.to){ shift=d.step; }
+      e.style.transform=shift ? 'translateY('+shift+'px)' : '';
+    });
+  }
+  function autoScroll(){
+    var d=drag;
+    if(!d || d.phase!=='move') return;
+    var v=0, low=window.innerHeight-EDGE;
+    if(d.y<EDGE && d.y<d.y0-SLOP && d.dy>d.min){ v=(d.y-EDGE)/7; }
+    else if(d.y>low && d.y>d.y0+SLOP && d.dy<d.max){ v=(d.y-low)/7; }
+    if(v){ window.scrollBy(0, Math.max(-14, Math.min(14, v))); dragUpdate(); }
+    requestAnimationFrame(autoScroll);
+  }
+  function drop(keep){
+    var d=drag;
+    if(!keep){ d.to=d.from; d.dy=0; d.els.forEach(function(e){ e.style.transform=''; }); }
+    d.phase='drop';
+    var end=d.to>d.from ? d.boxes[d.to].bottom-d.me.bottom : d.boxes[d.to].top-d.me.top;
+    d.item.classList.add('settle');
+    d.item.style.transform='translateY('+end+'px)';
+    setTimeout(function(){
+      drag=null;
+      document.body.classList.remove('is-dragging');
+      d.item.classList.remove('dragging','settle');
+      d.els.forEach(function(e){ e.style.transform=''; });
+      if(d.to===d.from) return;
+      var ids=d.els.map(function(e){ return e.getAttribute('data-drag-id'); });
+      ids.splice(d.to, 0, ids.splice(d.from,1)[0]);
+      var parentId=d.item.getAttribute('data-parent-id');
+      var parent=parentId && findTask(parentId);
+      if(parentId && !parent) return;
+      reorderById(parent ? parent.subtasks : tasks, ids);
+      save(); render();
+    }, 170);
+  }
+  function dragMove(x, y, e){
+    if(!drag) return;
+    if(drag.phase==='hold'){
+      drag.y=y;
+      if(Math.abs(x-drag.x0)>SLOP || Math.abs(y-drag.y0)>SLOP){ holdCancel(); }
+    } else if(drag.phase==='move'){
+      if(e.cancelable){ e.preventDefault(); }
+      drag.y=y; dragUpdate();
+    }
+  }
+
+  document.addEventListener('touchstart', function(e){
+    lastTouch=Date.now();
+    if(e.touches.length>1){
+      if(drag && drag.phase==='hold'){ holdCancel(); }
+      else if(drag && drag.phase==='move'){ drop(false); }
+      return;
+    }
+    holdStart(e.target, e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive:true });
+  document.addEventListener('touchmove', function(e){
+    dragMove(e.touches[0].clientX, e.touches[0].clientY, e);
+  }, { passive:false });
+  document.addEventListener('touchend', function(e){
+    lastTouch=Date.now();
+    if(!drag) return;
+    if(drag.phase==='hold'){ holdCancel(); }
+    else if(drag.phase==='move'){ e.preventDefault(); drop(true); } // no tap, so the task is not completed
+  }, { passive:false });
+  document.addEventListener('touchcancel', function(){
+    if(!drag) return;
+    if(drag.phase==='hold'){ holdCancel(); } else if(drag.phase==='move'){ drop(false); }
+  });
+  document.addEventListener('mousedown', function(e){
+    if(e.button===0 && Date.now()-lastTouch>800){ holdStart(e.target, e.clientX, e.clientY); }
+  });
+  document.addEventListener('mousemove', function(e){ dragMove(e.clientX, e.clientY, e); });
+  document.addEventListener('mouseup', function(){
+    if(!drag) return;
+    if(drag.phase==='hold'){ holdCancel(); }
+    else if(drag.phase==='move'){
+      swallowClick=true; setTimeout(function(){ swallowClick=false; }, 0);
+      drop(true);
+    }
+  });
+  document.addEventListener('click', function(e){
+    if(swallowClick){ swallowClick=false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener('contextmenu', function(e){ if(drag){ e.preventDefault(); } });
 
   addBtn.addEventListener('click', add);
   input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ add(); } });
